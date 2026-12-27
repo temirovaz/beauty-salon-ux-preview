@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffcfa">
+<title>Кабинет владелицы · Журнал сеансов</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --paper:#fffcfa;--ink:#322831;--berry:#722947;--wash:#f8efee;--pink:#f5e6e9;
+ --line:#e4d8d6;--rule:#c9b3b9;--muted:#715f68;--warn:#923f26;--ok:#326754;
+ --pad:1.25rem;--safe:env(safe-area-inset-bottom,0px);
+ font:100%/1.35 system-ui,sans-serif;color:var(--ink);background:#eee7e6;
+ font-variant-numeric:tabular-nums;accent-color:var(--berry);caret-color:var(--berry);
+ scrollbar-color:#bca2aa transparent
+}
+body,h1,h2,h3,p,form{margin:0}
+body{font-size:.9375rem;height:100vh;height:100dvh}
+::selection{background:#efd0da;color:var(--ink)}
+:focus-visible{outline:3px solid #aa4974;outline-offset:-3px}
+:focus:not(:focus-visible){outline:none}
+h1,h2,h3{line-height:1.23;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:1.625rem}h2{font-size:1.375rem}h3{font-size:1.125rem}
+svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:1.25rem;height:1.25rem;flex:none}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,summary{cursor:pointer;min-height:44px;min-width:44px;color:var(--berry);display:inline-flex;align-items:center;
+ justify-content:center;gap:7px;background:none;border:0;padding:0;font-weight:600;touch-action:manipulation}
+button:active{filter:brightness(.92)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible.primary,.pay:focus-visible{outline-color:white;outline-offset:-5px}
+button,summary,input,textarea,select{border-radius:9px}
+[hidden]{display:none!important}
+small,.sub,.meta,label{font-size:.875rem}
+small,.sub{color:var(--muted)}
+.sub{display:block;font-weight:450;margin-top:3px}
+.row,.bar,.title,.client,.zone,.pay,.item,.wrap{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrap,.client,.zone{flex-wrap:wrap}
+.pad,.bar,.head,.pay,.receipt{padding-inline:var(--pad)}
+.ghost,.solid,.primary,.option{padding:0 .75rem;font-size:.875rem}
+.ghost,.solid{background:var(--pink)}
+.primary,.pay,.selected,.option[aria-pressed=true]{color:var(--paper);background:var(--berry);border-color:var(--berry)}
+.primary{font-size:1rem;min-height:50px}
+.icon{width:44px;flex-shrink:0}
+main{display:grid;height:100%;margin:auto;max-width:1360px;gap:20px;grid-template-columns:1fr 1.09fr 1fr;padding:clamp(12px,2vw,32px)}
+.pane{display:flex;flex-direction:column;background:var(--paper);min-width:0;min-height:0;
+ overflow:hidden;border-radius:20px;box-shadow:0 10px 24px -16px #5630444d}
+.pane:focus{outline:none}
+#next .options{display:grid;grid-template-columns:repeat(4,1fr)}
+#next .option:nth-child(n+5){grid-column:span 2}
+#next .option{padding-inline:3px}
+#visit details{margin-block:12px}
+.scroll{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin;overscroll-behavior:contain;overflow-wrap:anywhere;scroll-padding-block:20px}
+.bar{min-height:52px;font-weight:600;border-bottom:1px solid var(--line);flex:none}
+.bar time{white-space:nowrap}
+.head{padding-block:15px 11px;background:var(--wash);min-height:130px}
+.head p,.meta{display:flex;align-items:center;gap:6px;margin-top:8px}
+.head svg,.zone svg,.meta svg{width:17px;height:17px;color:var(--berry)}
+.head p,.meta,.title span,.client span{font-size:.875rem}
+.client span,.title span,.title{color:var(--berry);font-weight:600}
+.head .wrap{gap:0;margin-bottom:-5px}.head .wrap p{margin:0}
+.head .wrap button{font-size:.875rem}
+.warning{color:var(--warn);background:#fae8db;font-weight:600;font-size:.925rem;padding:10px var(--pad)}
+.good{color:var(--ok)}
+.title{min-height:64px;border-bottom:2px solid var(--berry);flex-wrap:wrap;padding:9px 0}
+.zone{min-height:59px;padding:7px 0;gap:4px}
+.zone h3 button{color:var(--ink);font-weight:700;letter-spacing:-.02em;text-align:left}
+.zone button.ghost{padding-inline:10px;gap:6px}
+.zone h3 svg{color:var(--muted);width:15px}
+.area{border-bottom:1px solid var(--rule);padding-bottom:9px}
+.entry{display:grid;grid-template-columns:20% 30% 1fr;align-items:center;
+ min-height:49px;padding-block:6px;gap:0;border-top:1px solid var(--line)}
+.entry b{font-size:1rem;font-weight:600;letter-spacing:-.01em;white-space:pre-wrap;padding-right:6px}
+.entry+.entry{color:var(--muted)}.entry+.entry b{font-weight:450}
+.entry span{font-size:.875rem;letter-spacing:-.015em}.entry .reaction{color:var(--warn);font-weight:550}
+.edit{margin:0 0 4px;padding:10px 12px 12px;background:var(--wash);border-radius:12px}
+.edit .row{margin:-6px 0 2px;color:var(--berry)}
+.edit .row button{font-size:.875rem}
+.edit label+label{margin-top:10px}
+@keyframes mark{from{background:#e8c1d0}to{background:var(--wash)}}
+.mark{animation:mark .55s cubic-bezier(.16,1,.3,1)}
+.pay{width:100%;min-height:calc(76px + var(--safe));padding-bottom:var(--safe);border-radius:0;font-weight:550;font-size:1.0625rem;flex:none}
+.pay strong{font-size:1.55rem;letter-spacing:-.025em;white-space:nowrap}
+.top{padding:15px var(--pad) 14px;background:var(--wash)}
+.top .sub{margin-top:6px}
+.top .row .row{gap:0;margin-right:-10px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));margin-top:12px}
+.week button{flex-direction:column;gap:2px;min-height:63px;font-size:1.125rem;border-radius:14px}
+.week span{font-size:.8125rem;font-weight:500}
+.week button[aria-pressed=true]{background:var(--berry);color:var(--paper)}
+.demo{color:var(--muted);font-size:.8125rem;font-weight:500}
+.daytitle{padding:18px 0 12px;border-bottom:2px solid var(--berry);color:var(--berry)}
+.daytitle .sub{margin:0}
+.slot{display:grid;grid-template-columns:56px 1fr 18px;gap:11px;width:100%;text-align:left;
+ border-bottom:1px solid var(--line);padding:16px 0;min-height:90px;color:var(--ink);border-radius:0;align-items:start}
+.slot time{font-weight:650;font-size:1rem}
+.slot .sub{font-size:.875rem;line-height:1.38}
+.slot .name{font-size:1.0625rem;font-weight:650;line-height:1.3}
+.slot svg{align-self:center;width:18px;color:var(--berry)}
+.slot .state{display:block;margin-top:6px;font-size:.8125rem}
+.slot[aria-current=true]{background:var(--pink);color:var(--berry);padding-inline:var(--pad);
+ margin-inline:calc(-1 * var(--pad));width:calc(100% + var(--pad) * 2)}
+.gap{display:flex;gap:10px;justify-content:space-between;min-height:58px;font-size:.875rem;border-bottom:1px solid var(--line);width:100%;border-radius:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:7px 6px calc(7px + var(--safe))}
+.tabs button{font-size:.78rem;gap:4px;flex-direction:column;color:var(--muted);min-height:61px}
+.tabs button:first-child{color:var(--berry);font-weight:700}
+.tabs svg{width:22px;height:22px}
+.group{padding:18px 0;border-bottom:1px solid var(--line)}
+.group h3{margin-bottom:12px}
+.item{padding:13px 0;border-bottom:1px solid var(--line);text-align:left;width:100%;border-radius:0}
+.item strong{white-space:nowrap}
+label{display:block;font-weight:550}
+input,select,textarea{display:block;width:100%;border:1px solid #ae969e;
+ padding:10px 11px;font-size:1rem;min-height:46px;color:var(--ink);background:#fff;margin-top:5px;font-weight:450}
+textarea{resize:vertical;min-height:66px}
+::placeholder{color:var(--muted);opacity:1}
+.amount{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:9px 0}
+.amount label{font-size:1.125rem;font-weight:700}
+.amount input{width:53%;font-size:1.375rem;text-align:right;font-weight:650;margin:0}
+summary{list-style:none;font-size:.92rem;justify-content:space-between;width:100%;text-align:left}
+summary::-webkit-details-marker{display:none}
+details[open] summary svg{transform:rotate(180deg)}
+details input,details textarea{margin-bottom:10px}
+.options{display:flex;gap:6px;flex-wrap:wrap}
+.option{border:1px solid var(--rule);padding-inline:9px;min-height:46px;flex:1 0 auto}
+.option[aria-pressed=true]{border:1px solid var(--berry)}
+.stack{display:grid;gap:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.grid>*{min-width:0}
+.next{color:var(--berry);margin-top:13px;font-weight:600;display:flex;gap:8px;align-items:center}
+.summary{background:var(--wash);padding:15px var(--pad);min-height:130px}
+.summary .sub{margin-bottom:10px}
+.summary h2{margin-bottom:6px}
+.check{display:flex;align-items:center;gap:9px;min-height:44px}
+.check input{min-height:auto;width:20px;height:20px;margin:0;flex:none}
+dialog{background:var(--paper);color:var(--ink);border:none;box-shadow:0 18px 55px #39153133;
+ border-radius:18px;padding:0;width:min(460px,calc(100% - 22px));max-height:90dvh}
+dialog::backdrop{background:#2b142659}
+dialog .bar{position:sticky;top:0;background:var(--paper);min-height:62px;z-index:1}
+dialog .pad{padding-block:14px 20px}
+.full{width:100%}
+.empty{padding:32px var(--pad);display:grid;gap:13px;justify-items:start}
+.alert{color:var(--warn);font-weight:600;margin:12px 0}
+.feedback{position:fixed;left:50%;bottom:calc(90px + var(--safe));transform:translateX(-50%);z-index:4;
+ background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 18px;width:max-content;max-width:92vw;pointer-events:none}
+.feedback:empty{display:none}
+@media (hover:hover){
+ button:not(:disabled):hover,summary:hover{background:#efdae0;color:var(--berry)}
+ .pay:hover,.primary:hover,.selected:hover{background:#5e2039!important;color:white!important}
+}
+@media(max-width:1199px){
+ main{grid-template-columns:1fr 1.1fr;max-width:960px;gap:14px;padding:14px}
+ body:not([data-view=payment]) #payment,body[data-view=payment] #agenda{display:none}
+}
+@media(max-width:779px){
+ main{display:block;padding:0;max-width:540px}
+ .pane{height:100%;border-radius:0;box-shadow:none}
+ body:not([data-view=agenda]) #agenda,body:not([data-view=visit]) #visit,body:not([data-view=payment]) #payment{display:none}
+}
+@media(max-width:389px){:root{--pad:.9rem}.zone button.ghost{padding-inline:7px}.entry{grid-template-columns:19% 32% 1fr}}
+@media(max-width:350px){.week{grid-template-columns:repeat(4,1fr)}.entry{grid-template-columns:32% 68%}.entry span{grid-column:2}.grid{grid-template-columns:1fr}}
+@media(max-height:825px){
+ .head,.summary{min-height:110px;padding-block:10px 5px}
+ .head p{margin-top:5px}
+ .title{min-height:53px}
+ .area{padding-bottom:4px}
+ .entry{min-height:42px}
+ .zone{min-height:52px;padding-block:4px}
+ .group{padding-block:13px}
+ .pay{min-height:calc(65px + var(--safe))}
+}
+@media(max-height:759px){
+ .zone{min-height:48px;padding-block:2px}
+ .entry{min-height:40px}
+ .amount{margin-block:2px}
+ .group h3{margin-bottom:8px}
+ .next{margin-top:9px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body data-view="agenda">
+<main aria-label="Кабинет владелицы">
+ <section class="pane" id="agenda" aria-label="Расписание" tabindex="-1"></section>
+ <section class="pane" id="visit" aria-label="Визит" tabindex="-1"></section>
+ <section class="pane" id="payment" aria-label="Расчёт" tabindex="-1"></section>
+</main>
+<dialog aria-labelledby="modalName"></dialog>
+<div class="feedback" role="status"></div>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const agenda = $('#agenda'), visit = $('#visit'), payment = $('#payment'), modal = $('dialog');
+const paths = {
+ back:'M10 5 3 12l7 7M3 12h18', left:'M15 5l-7 7 7 7', right:'M9 5l7 7-7 7', down:'M5 9l7 7 7-7',
+ plus:'M5 12h14M12 5v14', close:'M6 6l12 12M6 18 18 6', edit:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',
+ ok:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',
+ calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
+ copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2',
+ file:'M9 3H7q-2 0-2 2v14q0 2 2 2h10q2 0 2-2V5q0-2-2-2H9v4h6V3M9 11h6m-6 4h4',
+ people:'M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 20v-1a7 5 0 0 1 14 0v1M17 5a3 3 0 0 1 0 6m2 4q3 1 3 5',
+ bell:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0M12 2v1',
+ wallet:'M20 7H5a2 2 0 0 1 0-4h13v4M3 5v13q0 2 2 2h15V7M21 11h-5a2.5 2.5 0 0 0 0 5h5z',
+ reset:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7'
+};
+const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>';
+const esc = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const btn = (act, text, cls='', label='') => `<button type="button" class="${cls}" data-action="${act}"${label?' aria-label="'+esc(label)+'"':''}>${text}</button>`;
+const money = v => v.toLocaleString('ru-RU',{maximumFractionDigits:2}).replace(/^(\d)(\d{3})(?=,|$)/,'$1 $2')+' ₽';
+const fmt = d => new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+const shift = (d,n) => {const t=new Date(d+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const clock = n => String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const methods = ['Наличные','Перевод','Карта'];
+const catalog = [
+ {name:'Комплекс М',min:60,price:3500,zones:['Подмышки','Глубокое бикини','Голени']},
+ {name:'Подмышки',min:30,price:900,zones:['Подмышки']},
+ {name:'Голени',min:45,price:1800,zones:['Голени']},
+ {name:'Шугаринг',min:45,price:1400,zones:[]}
+];
+const people = [
+ {name:'Анна Белова',type:'II',checked:'15 ноября',history:{
+  'Подмышки':[['15 ноя','Ф16, 12/3','Лёгкая гиперемия'],['18 окт','Ф15, 12/3','Без реакции']],
+  'Глубокое бикини':[['18 окт','Ф15, 10/3','Без реакции'],['12 сен','Ф14, 10/3','Без реакции']],
+  'Голени':[['15 ноя','Ф17, 12/3','Без реакции'],['18 окт','Ф16, 12/3','Без реакции']]}},
+ {name:'Ирина Орлова',type:'III',checked:'8 ноября',history:{'Подмышки':[['8 ноя','Ф14, 10/2','Без реакции']]}},
+ {name:'Вера Данилова',type:'II',checked:'2 декабря',history:{}},
+ {name:'Мария Котова',type:'III',checked:'20 декабря',unsigned:true,history:{}},
+ {name:'Елена Крылова',type:'II',checked:'1 ноября',history:{'Голени':[['1 ноя','Ф16, 12/3, дор. 17/3','Лёгкая гиперемия'],['4 окт','Ф15, 12/3','Без реакции']]}}
+];
+const today='2026-12-27';
+let day=today, current, records=[], events=[], timer;
+function add(person,service,start,status='Записана',date=day){
+ const p=people[person], s=catalog[service];
+ const r={id:records.length,p,s,start,date,end:start+s.min,status,checked:false,note:'',
+  zones:s.zones.map(name=>({name,history:p.history[name]||[],params:'',reaction:'',open:false})),
+  total:s.price,discount:'',unit:'₽',reason:'',method:1,split:false,second:0,part:'',interval:'6 нед.',custom:''};
+ records.push(r);
+ return r;
+}
+function reset(){
+ records=[];events=[];day=today;
+ add(1,1,600,'Завершён').method=2;
+ add(2,3,645,'Завершён').method=0;
+ current=add(0,0,720,'На приёме');
+ add(3,1,840,'Подтверждена');
+ add(4,2,900);
+ events.push({text:'Мария Котова подтвердила запись',info:'Сегодня, 14:00',unread:true});
+ render('agenda');
+}
+const finished = r => r.status==='Завершён';
+const schedule = d => records.filter(r=>r.date===d).sort((a,b)=>a.start-b.start);
+const when = r => clock(r.start)+'–'+clock(r.end);
+const due = r => r.interval==='Своя дата'?r.custom:r.interval==='Не требуется'?'':shift(r.date,7*parseInt(r.interval));
+function notify(text){
+ clearTimeout(timer);$('.feedback').textContent=text;
+ timer=setTimeout(()=>$('.feedback').textContent='',2500);
+}
+function show(view){
+ document.body.dataset.view=view;
+ $('#'+view).focus({preventScroll:true});
+}
+function render(view){
+ drawDay();drawVisit();drawPayment();
+ if(view) show(view);
+}
+function drawDay(){
+ const old=$('#agenda .scroll')?.scrollTop||0;
+ const list=schedule(day), count=events.filter(e=>e.unread).length;
+ const start=shift(day,-((new Date(day).getUTCDay()+6)%7));
+ let stream='';
+ list.forEach((r,i)=>{
+  const next=list[i+1];
+  stream+=`<button class="slot" data-action="pick:${r.id}" aria-current="${r===current}">
+   <time>${clock(r.start)}<span class="sub">${clock(r.end)}</span></time>
+   <span><span class="name">${r.p.name}</span><span class="sub">${r.s.name} · ${r.end-r.start} мин</span>
+   <span class="state ${finished(r)||r.status==='Подтверждена'?'good':''}">${r.status}${finished(r)?' · '+money(r.total):''}</span></span>${icon('right')}</button>`;
+  if(next && next.start-r.end>=30)stream+=btn('new:'+r.end,icon('plus')+'Свободно '+when({start:r.end,end:next.start})+'<span>'+ (next.start-r.end)+' мин</span>','gap');
+ });
+ agenda.innerHTML=`<div class="bar"><span class="demo">Макет · Данные вымышлены</span>${btn('reset',icon('reset'),'icon','Сбросить макет')}</div>
+ <div class="top">
+ <div class="row"><h1>Расписание</h1>${btn('new',icon('plus')+'Запись','primary','Новая запись')}</div>
+ <div class="row"><strong>${fmt(day)} · ${day.slice(0,4)}</strong><div class="row">${btn('week:-7',icon('left'),'icon','Предыдущая неделя')}${btn('today','Сегодня')}${btn('week:7',icon('right'),'icon','Следующая неделя')}</div></div>
+ <div class="week">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((w,i)=>{
+  const d=shift(start,i);return `<button data-action="date:${d}" aria-label="${fmt(d)}" aria-pressed="${d===day}"><span>${w}</span>${+d.slice(-2)}</button>`}).join('')}</div></div>
+ <div class="scroll pad"><div class="row daytitle"><h2>${day===today?'Сегодня':fmt(day)}</h2><span class="sub">Записей · ${list.length}</span></div>
+ ${stream||'<div class="empty"><h3>На этот день записей нет</h3>'+btn('new','Создать запись','ghost')+'</div>'}
+ </div>
+ <nav class="tabs" aria-label="Кабинет">${btn('today',icon('calendar')+'Календарь')}${btn('clients',icon('people')+'Клиенты')}${btn('events',icon('bell')+'Лента'+(count?' · '+count:''))}${btn('cash',icon('wallet')+'Касса')}</nav>`;
+ $('#agenda .scroll').scrollTop=old;
+}
+function selectDay(d){
+ day=d;const list=schedule(day);current=list.find(r=>!finished(r))||list[0];
+ render('agenda');$('#agenda .scroll').scrollTop=0;
+}
+function emptyPane(title){
+ return `<div class="bar">${btn('agenda',icon('back')+'Расписание')}${fmt(day)}</div>
+ <div class="empty"><h2>${title}</h2><p>Выберите запись в расписании или создайте новую.</p>${btn('new','Создать запись','ghost')}</div>`;
+}
+function zoneHTML(z,i){
+ const end=finished(current);
+ const entries=z.history.map(([d,p,r],j)=>`<div class="entry"><time>${d}</time><b>${esc(p).replace(', ','   ')}</b><span class="${r==='Без реакции'?'':'reaction'}">${esc(r)}</span></div>`).join('');
+ const edit=end?'':btn('edit:'+i,z.name+icon('edit'),'','Изменить параметры зоны '+z.name);
+ let action='';
+ if(!end && !z.open)action=z.history.length&&!z.params?
+  btn('copy:'+i,icon('copy')+'Взять последний','ghost','Взять последние параметры зоны '+z.name):
+  btn('edit:'+i,icon('edit')+(z.params?'Изменить':'Заполнить'),'ghost');
+ if(!end && z.open) action=btn('fold:'+i,icon('ok')+'Готово','ghost');
+ const form=z.open&&!end?`<div class="edit"><div class="row"><strong>${fmt(day)}</strong>
+ ${z.history.length?btn('copy:'+i,'Повторить параметры'):''}</div>
+ <label>Параметры аппарата<input autocomplete="off" id="params${i}" data-zone="${i}" data-field="params" value="${esc(z.params)}" placeholder="Нотация мастера"></label>
+ <label>Реакция кожи<input autocomplete="off" data-zone="${i}" data-field="reaction" value="${esc(z.reaction)}" placeholder="Наблюдения за этот сеанс"></label></div>`:
+ (z.params||z.reaction?`<div class="entry good"><time>${day===today?'Сегодня':fmt(day)}</time><b>${esc(z.params||'—')}</b><span>${esc(z.reaction||'Не указана')}</span></div>`:'');
+ return `<section class="area" id="zone${i}"><div class="zone"><h3>${edit||z.name}</h3>${action}</div>${form}
+ ${entries||'<p class="sub">Это первый сеанс для этой зоны</p>'}</section>`;
+}
+function refreshHistory(r){
+ // Порядок задаётся датой сеанса по конкретной зоне. Состав комплексов может меняться.
+ for(const z of r.zones){
+  const prior=records.filter(a=>a.p===r.p && finished(a) && (a.date<r.date || (a.date===r.date && a.start<r.start)))
+   .sort((a,b)=>b.date.localeCompare(a.date)||b.start-a.start)
+   .flatMap(a=>a.zones.filter(item=>item.name===z.name&&(item.params||item.reaction))
+    .map(item=>[fmt(a.date),item.params||'—',item.reaction||'Не указана']));
+  z.history=prior.concat(r.p.history[z.name]||[]).slice(0,2);
+ }
+}
+function drawVisit(){
+ const r=current;
+ if(!r){visit.innerHTML=emptyPane('Журнал сеансов');return}
+ refreshHistory(r);
+ const p=r.p,end=finished(r);
+ visit.innerHTML=`<div class="bar">${btn('agenda',icon('back')+'Расписание')}<time>${when(r)}</time></div>
+ <div class="scroll"><header class="head"><div class="client"><h1>${p.name}</h1><span>Фототип ${p.type}</span></div>
+ <p>${icon(p.unsigned?'file':'ok')}${p.unsigned?'ИДС не подписано':'ИДС подписано'}</p>
+ <div class="wrap"><p>${icon('file')}Анкета от ${r.checked?fmt(day):p.checked}</p>
+ ${end?'':btn('check',r.checked?'Проверено':'Без изменений')}</div></header>
+ ${p.unsigned?'<p class="warning">Подписать ИДС! Визит можно продолжить.</p>':''}
+ <div class="pad"><div class="title"><h2>${r.zones.length?'Журнал сеансов':'Процедура'}</h2><span>${r.s.name}</span></div>
+ ${r.zones.map(zoneHTML).join('')}
+ ${end?'<p class="group">'+esc(r.note||'Заметок нет')+'</p>':`<details ${!r.zones.length||r.note?'open':''}><summary>Заметка к визиту ${icon('down')}</summary>
+ <label>Комментарий без контактных данных<textarea data-field="note">${esc(r.note)}</textarea></label></details>`}
+ </div></div>
+ ${btn('payment','<span>'+(end?'Оплачено':'К оплате')+'</span><strong id="visitTotal">'+money(r.total)+'</strong>','pay')}`;
+}
+function editZone(i,action){
+ const z=current.zones[i], node=$('#zone'+i);
+ if(action==='copy')z.params=z.history[0][1];
+ z.open=action!=='fold';node.outerHTML=zoneHTML(z,i);
+ if(z.open){
+  const area=$('#zone'+i);area.querySelector('.edit').classList.add('mark');
+  if(action==='edit')$('#params'+i).focus({preventScroll:true});
+  else area.querySelector('button').focus({preventScroll:true});
+  area.scrollIntoView({block:'nearest'});
+ }else $('#zone'+i+' button').focus({preventScroll:true});
+}
+function choices(action,items,value){
+ return '<div class="options">'+items.map((item,i)=>`<button type="button" class="option" data-action="${action}:${i}" aria-pressed="${value===item}">${item}</button>`).join('')+'</div>';
+}
+const intervals=['4 нед.','6 нед.','8 нед.','12 нед.','Своя дата','Не требуется'];
+function allocations(r){
+ if(!r.total)return 'Без оплаты';
+ if(!r.split)return methods[r.method]+' · '+money(r.total);
+ return methods[r.method]+' · '+money(Number(r.part))+' / '+methods[r.second]+' · '+money(Math.round((r.total-r.part)*100)/100);
+}
+function paymentOptions(r){
+ return `<div class="group" id="methods" ${r.total===0?'hidden':''}><h3>Способ оплаты</h3>
+ ${choices('method',methods,methods[r.method])}
+ <label class="check"><input type="checkbox" id="split" ${r.split?'checked':''}>Разделить оплату</label>
+ ${r.split?`<div class="grid"><label>${methods[r.method]}, ₽<input id="part" type="number" step=".01" min="0" inputmode="decimal" value="${esc(r.part)}"></label>
+ <label>Остаток<select id="second">${methods.map((m,i)=>i===r.method?'':`<option value="${i}" ${i===r.second?'selected':''}>${m}</option>`).join('')}</select></label></div>
+ <p class="meta" id="rest"></p>`:''}</div>`;
+}
+function nextOptions(r){
+ return `<div class="group" id="next"><h3>Следующий сеанс</h3>${choices('interval',intervals,r.interval)}
+ ${r.interval==='Своя дата'?`<label class="stack">Дата рекомендации<input type="date" id="custom" min="${shift(day,1)}" value="${r.custom}"></label>`:''}
+ <p class="next" id="dateText">${dateText(r)}</p></div>`;
+}
+const dateText = r => due(r)?icon('calendar')+'Рекомендуем '+fmt(due(r))+' '+due(r).slice(0,4):'';
+function drawPayment(){
+ const r=current;
+ if(!r){payment.innerHTML=emptyPane('Оплата');return}
+ const bar=`<div class="bar">${btn('visit',icon('back')+'Визит')}<time>${fmt(day)}</time></div>`;
+ if(finished(r)){
+  payment.innerHTML=bar+`<div class="scroll"><div class="head"><h1>Визит завершён</h1><p>${icon('ok')}${r.p.name} · ${when(r)}</p></div>
+   <div class="pad"><div class="title"><h2>${r.s.name}</h2><strong>${money(r.total)}</strong></div>
+   <p class="group">${allocations(r)}</p>${r.reason?'<p class="group">'+esc(r.reason)+'</p>':''}
+   <div class="group"><h3>Следующий сеанс</h3>${dateText(r)||'Не требуется'}</div>
+   ${due(r)?btn('repeat',icon('plus')+'Записать снова','ghost full'):''}
+   ${r.zones.length?'<p class="group">Памятка по уходу · В макете отправка отключена</p>':''}
+   ${btn('cash',icon('wallet')+'Касса за день','full')}</div></div>
+   ${btn('agenda','К расписанию'+icon('right'),'pay')}`;
+  return;
+ }
+ payment.innerHTML=bar+`<div class="scroll"><div class="summary"><h1>Оплата</h1><span class="sub">${r.p.name} · ${when(r)}</span>
+ <div class="row"><strong>${r.s.name}</strong><strong>${money(r.s.price)}</strong></div></div>
+ <div class="pad">
+ <div class="group"><div class="amount"><label for="total">К оплате, ₽</label>
+ <input id="total" type="number" step=".01" min="0" inputmode="decimal" value="${r.total}"></div>
+ <details id="discountBlock" ${r.reason||r.discount!==''||!r.total?'open':''}><summary>Скидка и комментарий ${icon('down')}</summary>
+ <div class="grid"><label>Скидка<input id="discount" type="number" min="0" step=".01" inputmode="decimal" value="${esc(r.discount)}" placeholder="0"></label>
+ <label>Единицы<select id="unit"><option>₽</option><option ${r.unit==='%'?'selected':''}>%</option></select></label></div>
+ <label><span id="reasonLabel">Комментарий</span><input id="reason" value="${esc(r.reason)}" placeholder="Например, скидка ко дню рождения"></label></details></div>
+ ${paymentOptions(r)}${nextOptions(r)}
+ <p class="alert" role="alert" id="error" tabindex="-1"></p>
+ </div></div>
+ ${btn('finish','<span>Завершить визит</span><strong id="payTotal">'+money(r.total)+'</strong>','pay')}`;
+ totals();
+}
+function totals(){
+ const r=current;
+ if(!$('#total'))return;
+ $('#methods').hidden=r.total===0;
+ if(r.total===0)$('#discountBlock').open=true;
+ $('#reasonLabel').textContent=r.total===0?'Причина нулевой суммы (обязательно)':'Комментарий';
+ if($('#rest'))$('#rest').textContent='Остаток · '+money(r.total-Number(r.part));
+ $('#payTotal').textContent=$('#visitTotal').textContent=money(r.total);
+ $('#error').textContent='';
+}
+function finish(){
+ const r=current;
+ if(!r||finished(r))return;
+ let problem='';
+ if(!$('#total').value||!$('#total').validity.valid||r.total<0)problem='Введите сумму от 0 ₽ с точностью до копейки.';
+ else if(!$('#discount').validity.valid||+r.discount>(r.unit==='%'?100:r.s.price))problem='Скидка должна быть от нуля до стоимости услуги.';
+ else if(!r.total&&!r.reason.trim())problem='Укажите причину нулевой суммы в комментарии.';
+ else if(r.total&&r.split&&(!$('#part').validity.valid||!(+r.part>0&&+r.part<r.total)))problem='Первая часть должна быть больше нуля и меньше общей суммы.';
+ else if(r.interval==='Своя дата'&&(!r.custom||r.custom<=day))problem='Выберите дату после текущего визита.';
+ if(problem){
+  $('#error').textContent=problem;$('#error').focus();$('#error').scrollIntoView({block:'nearest'});return;
+ }
+ r.status='Завершён';
+ events.unshift({text:'Визит завершён · '+r.p.name,info:fmt(day)+' · '+allocations(r)});
+ render('payment');notify('Визит закрыт · '+money(r.total));
+}
+function pop(title,body){
+ modal.innerHTML=`<div class="bar"><h2 id="modalName">${title}</h2>${btn('close',icon('close'),'icon','Закрыть')}</div><div class="pad">${body}</div>`;
+ if(!modal.open)modal.showModal();
+}
+function cash(){
+ const list=schedule(day).filter(finished);
+ const amounts=[0,0,0];
+ list.forEach(r=>{
+  if(!r.total)return;
+  amounts[r.method]+=r.split?+r.part:r.total;
+  if(r.split)amounts[r.second]+=r.total-r.part;
+ });
+ pop('Касса · '+fmt(day),`<div class="title"><h3>Визитов · ${list.length}</h3><h2>${money(list.reduce((a,r)=>a+r.total,0))}</h2></div>
+ ${methods.map((m,i)=>'<div class="item">'+m+'<strong>'+money(amounts[i])+'</strong></div>').join('')}
+ <div class="group"><h3>Оплаты</h3>${list.map(r=>btn('pick:'+r.id,r.p.name+'<strong>'+money(r.total)+'</strong>','item')).join('')||'Пока нет оплат'}</div>`);
+}
+function booking(time,repeat=false,person=0){
+ const d=repeat?due(current):day, service=repeat?catalog.indexOf(current.s):(time?1:0);
+ if(repeat)person=people.indexOf(current.p);
+ const opts=(arr,sel)=>arr.map((v,i)=>`<option value="${i}" ${i===sel?'selected':''}>${v.name}</option>`).join('');
+ pop('Новая запись',`<form class="stack" id="booking">
+ <label>Клиент<select id="customer">${opts(people,person)}</select></label>
+ <label>Услуга<select id="service">${opts(catalog,service)}</select></label>
+ <div class="grid"><label>Дата<input required type="date" id="date" value="${d}"></label>
+ <label>Начало<input required type="time" id="time" value="${clock(time||600)}"></label></div>
+ <label>Длительность, мин<input type="number" required id="duration" min="1" max="1440" value="${catalog[service].min}"></label>
+ <div id="preview" aria-live="polite"></div><button class="primary" id="save">Создать запись</button></form>`);
+ preview();
+}
+function preview(){
+ const s=catalog[$('#service').value], d=$('#date').value;
+ const start=$('#time').valueAsNumber/60000, end=start+Number($('#duration').value);
+ const overlap=schedule(d).find(r=>start<r.end&&end>r.start);
+ const problem=!d||!Number.isFinite(start)||start>=end||end>1440?'Проверьте дату и время.':overlap?'Время занято · '+overlap.p.name+', '+when(overlap)+'. Выберите другое время.':'';
+ $('#save').disabled=!!problem;
+ $('#preview').innerHTML=problem?'<p class="alert">'+problem+'</p>':`<div class="row"><strong>${clock(start)}–${clock(end)}</strong><strong>${money(s.price)}</strong></div>
+ ${start<600||end>1080?'<p class="alert">За пределами рабочего окна 10:00–18:00</p>':''}`;
+ return {start,end,d};
+}
+modal.addEventListener('submit',e=>{
+ e.preventDefault();const {start,end,d}=preview();if($('#save').disabled)return;
+ day=d;current=add(+$('#customer').value,+$('#service').value,start);current.end=end;
+ modal.close();render('agenda');$('.slot[aria-current=true]').scrollIntoView({block:'nearest'});notify('Запись создана · '+when(current));
+});
+document.addEventListener('input',e=>{
+ const el=e.target,r=current,v=el.value;
+ if(el.closest('#booking')){
+  if(el.id==='service')$('#duration').value=catalog[v].min;
+  preview();return;
+ }
+ if(el.id==='find'){
+  document.querySelectorAll('[data-person]').forEach(node=>node.hidden=!node.dataset.person.includes(v.toLowerCase().trim()));
+  $('#noResults').hidden=!!modal.querySelector('[data-person]:not([hidden])');return;
+ }
+ if(!r||finished(r))return;
+ if(el.dataset.zone!==undefined){r.zones[el.dataset.zone][el.dataset.field]=v;return}
+ if(el.dataset.field==='note'){r.note=v;return}
+ switch(el.id){
+  case 'total':r.total=Number(v);r.discount='';$('#discount').value='';break;
+  case 'discount':case 'unit':
+   r.discount=$('#discount').value;r.unit=$('#unit').value;
+   r.total=Math.max(0,Math.round((r.s.price-r.discount*(r.unit==='%'?r.s.price/100:1))*100)/100);
+   $('#total').value=r.total;break;
+  case 'reason':r.reason=v;break;
+  case 'split':r.split=el.checked;$('#methods').outerHTML=paymentOptions(r);$('#split').focus({preventScroll:true});break;
+  case 'part':r.part=v;break;
+  case 'second':r.second=Number(v);break;
+  case 'custom':r.custom=v;$('#dateText').innerHTML=dateText(r);break;
+ }
+ totals();
+});
+document.addEventListener('click',e=>{
+ const trigger=e.target.closest('button[data-action]');if(!trigger)return;
+ const [action,arg]=trigger.dataset.action.split(':'),i=Number(arg),r=current;
+ switch(action){
+  case 'close':modal.close();break;
+  case 'reset':pop('Сбросить макет?','<p>Все изменения в этой вкладке исчезнут. Откроется исходное расписание.</p><div class="stack">'+btn('restart','Сбросить','primary')+btn('close','Отмена')+'</div>');break;
+  case 'restart':modal.close();reset();break;
+  case 'today':selectDay(today);break;
+  case 'date':selectDay(arg);break;
+  case 'week':selectDay(shift(day,i));break;
+  case 'pick':modal.close();current=records[i];day=current.date;render('visit');break;
+  case 'agenda':case 'visit':case 'payment':
+   show(action);
+   if(action==='payment')$('#payment .scroll').scrollTop=0;
+   if(action==='agenda')$('.slot[aria-current=true]')?.focus({preventScroll:true});
+   break;
+  case 'edit':case 'fold':case 'copy':editZone(i,action);break;
+  case 'check':r.checked=!r.checked;trigger.textContent=r.checked?'Проверено':'Без изменений';
+   $('.head .wrap p').innerHTML=icon('file')+'Анкета от '+(r.checked?fmt(day):r.p.checked);break;
+  case 'method':r.method=i;if(i===r.second)r.second=(i+1)%3;
+   $('#methods').outerHTML=paymentOptions(r);totals();$('#methods [aria-pressed=true]').focus({preventScroll:true});break;
+  case 'interval':r.interval=intervals[i];
+   $('#next').outerHTML=nextOptions(r);totals();$('#next [aria-pressed=true]').focus({preventScroll:true});
+   if($('#custom'))$('#custom').scrollIntoView({block:'nearest'});break;
+  case 'finish':finish();break;
+  case 'cash':cash();break;
+  case 'events':pop('Лента',events.map(m=>'<div class="group"><strong>'+m.text+'</strong><span class="sub">'+m.info+'</span></div>').join(''));events.forEach(m=>m.unread=false);drawDay();break;
+  case 'clients':pop('Клиенты','<label>Поиск по имени<input type="search" id="find" placeholder="Имя или фамилия"></label>'+
+   people.map((p,j)=>`<div data-person="${p.name.toLowerCase()}">${btn('person:'+j,p.name+icon('right'),'item')}</div>`).join('')+'<p class="group" hidden id="noResults">Совпадений нет. Попробуйте другую часть имени.</p>');$('#find').focus();break;
+  case 'person':pop(people[i].name,'<p>Фототип '+people[i].type+'</p><div class="stack">'+records.filter(a=>a.p===people[i]).map(a=>btn('pick:'+a.id,fmt(a.date)+' · '+when(a)+icon('right'),'item')).join('')+btn('bookPerson:'+i,'Новая запись','primary')+'</div>');break;
+  case 'bookPerson':booking(0,false,i);break;
+  case 'new':booking(i);break;
+  case 'repeat':booking(0,true);break;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&modal.open){e.preventDefault();modal.close();return}
+ if(e.key==='Escape'&&!modal.open)show(document.body.dataset.view==='payment'?'visit':'agenda');
+});
+reset();
+</script>
+</body>
+</html>
